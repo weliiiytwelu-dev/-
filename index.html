@@ -46,4 +46,31 @@ if (param) try {
   }
 } catch {}
 </script>
+<div style="margin:16px 0;padding:0 12px">
+  <textarea id="pg-code" placeholder="Напиши свой код (HTML, CSS, JS)" style="width:100%;height:180px;box-sizing:border-box;font:14px monospace"></textarea>
+  <button id="pg-run">Запустить</button>
+  <button id="pg-share">Поделиться</button>
+  <iframe id="pg-out" sandbox="allow-scripts" style="width:100%;height:250px;box-sizing:border-box;background:#fff;margin-top:8px"></iframe>
+</div>
+<script>
+(() => {
+  const el = id => document.getElementById("pg-" + id);
+  el("run").onclick = () => el("out").srcdoc = '<meta charset="utf-8">' + el("code").value;
+
+  el("share").onclick = () => {
+    const link = location.origin + location.pathname + "#code=" + encodeURIComponent(el("code").value);
+    if (link.length > 4000) return alert("Код слишком длинный для ссылки");
+    const url = "https://t.me/share/url?url=" + encodeURIComponent(link);
+    const tg = window.Telegram?.WebApp;
+    if (tg?.initData) tg.openTelegramLink(url);
+    else window.open(url);
+  };
+
+  const shared = new URLSearchParams(location.hash.slice(1)).get("code");
+  if (shared) {
+    el("code").value = shared;
+    el("code").scrollIntoView();
+  }
+})();
+</script>
 </body></html>

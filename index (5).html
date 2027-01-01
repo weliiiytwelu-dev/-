@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOVEVERSE</title><link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script></head>
+<body>
+<canvas id="bg"></canvas>
+<header><b class="neon">LOVEVERSE</b><small>v1.0</small><button data-go="home">Каталог</button><button data-go="mine">Мои</button><button data-go="premium">Premium</button></header>
+<section id="home" class="page"><p class="neon">LOVE IS IN THE DETAILS</p><p>Маленькая вселенная для одного человека</p><button id="surprise">Random Surprise</button><div id="cards"></div></section>
+<section id="editor" class="page" hidden>
+ <div id="view"><canvas id="stage"></canvas></div>
+ <div class="bar"><button id="restart">⟲</button><button id="pause">⏯</button><button id="full">⛶</button><button id="sound">🔇</button></div>
+ <div id="controls" class="glass"></div>
+ <div class="bar"><button id="random">Randomize</button><button id="reset">Сброс</button><button id="save">Сохранить</button><button id="share">Поделиться</button></div>
+</section>
+<section id="mine" class="page" hidden><p class="neon">MY CREATIONS</p><div id="list"></div></section>
+<section id="premium" class="page" hidden><p class="neon">PREMIUM · тестовый режим</p><p>Деньги и звёзды не списываются. Открывает до 10 цветов и до 2000 частиц.</p><div id="plans"></div></section>
+<script src="animations.js"></script><script src="premium.js"></script><script src="script.js"></script>
+</body></html>

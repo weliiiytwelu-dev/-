@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Свой код</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;padding:12px;background:#06030f;color:#fff;font:15px system-ui,sans-serif}
+textarea,iframe{box-sizing:border-box;width:100%;border:1px solid #9d7bff66;border-radius:12px}
+textarea{height:32vh;padding:10px;background:#120b28;color:#fff;font:13px monospace}
+iframe{height:40vh;background:#000}
+button,a{display:inline-block;margin:6px 4px 6px 0;padding:10px 14px;border:0;border-radius:10px;background:#7a3cff;color:#fff;font:inherit;text-decoration:none}
+body.full iframe{position:fixed;inset:0;height:100%;border:0;border-radius:0}
+#exit{display:none;position:fixed;top:8px;right:8px;z-index:2}
+body.full #exit{display:block}
+</style>
+</head>
+<body>
+<a href="./">← Назад</a>
+<textarea id="code" spellcheck="false"></textarea>
+<button id="run">▶ Запустить</button><button id="full">⛶ Весь экран</button><button id="share">🔗 Поделиться</button>
+<p id="note"></p>
+<iframe id="view" sandbox="allow-scripts"></iframe>
+<button id="exit">✕</button>
+<script>
+const APP = 'https://t.me/Script_lovebot/myapp';
+const $ = id => document.getElementById(id);
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+
+const transform = (bytes, stream) =>
+  new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
+async function pack(text){
+  const buf = await transform(new TextEncoder().encode(text), new CompressionStream('deflate-raw'));
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+async function unpack(code){
+  const bytes = Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+  return new TextDecoder().decode(await transform(bytes, new DecompressionStream('deflate-raw')));
+}
+
+$('code').value = `<body style="margin:0;height:100vh;display:grid;place-items:center;background:#000">
+<h1 style="color:#ff4fc3;animation:a 1s infinite alternate">Люблю тебя ❤</h1>
+<style>@keyframes a{to{transform:scale(1.3)}}</style>`;
+
+const run = () => $('view').srcdoc = $('code').value;
+$('run').onclick = run;
+$('full').onclick = () => { run(); document.body.classList.add('full'); };
+$('exit').onclick = () => document.body.classList.remove('full');
+$('share').onclick = async () => {
+  const param = 'c_' + await pack($('code').value);
+  if (param.length > 512) return alert('Код слишком длинный для ссылки. Сократите его.');
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(APP + '?startapp=' + param);
+  if (tg?.initData) tg.openTelegramLink(url); else location.href = url;
+};
+
+const shared = new URLSearchParams(location.search).get('c');
+if (shared) unpack(shared.slice(2)).then(text => {
+  $('code').value = text;
+  $('note').textContent = 'Этот код написал другой человек. Не вводите в нём пароли и данные карт. Нажмите «Запустить».';
+}).catch(() => $('note').textContent = 'Ссылка повреждена');
+else run();
+</script>
+</body>
+</html>

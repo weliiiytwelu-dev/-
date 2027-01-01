@@ -16,12 +16,33 @@
 <section id="premium" class="page" hidden><p class="neon">PREMIUM · тестовый режим</p><p>Деньги и звёзды не списываются. Открывает до 10 цветов и до 2000 частиц.</p><div id="plans"></div></section>
 <script src="animations.js"></script><script src="premium.js"></script><script src="script.js"></script>
 <script>
-if (new URLSearchParams(location.search).has('d')) {
-  document.head.insertAdjacentHTML('beforeend', `<style>
-    header, #editor .bar, #controls { display:none !important }
-    #view { position:fixed; inset:0; z-index:5 }
-    #view canvas { height:100% !important; border-radius:0 }
-  </style>`);
-}
+const APP = 'http://t.me/Script_lovebot/myapp// замените на свою ссылку
+
+const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))))
+  .replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const unpack = s => JSON.parse(new TextDecoder().decode(
+  Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0))));
+
+$('share').onclick = () => {
+  const diff = { i: id };
+  for (const k in DEF) if (String(cfg[k]) !== String(DEF[k])) diff[k] = cfg[k];
+  const code = pack(diff);
+  if (code.length > 512) return alert('Сделайте текст короче');
+  const link = APP + '?startapp=' + code;
+  window.Telegram.WebApp.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link));
+};
+
+const param = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+if (param) try {
+  const { i, ...settings } = unpack(param);
+  if (ANIMS[i]) {
+    open_(i, settings);
+    document.head.insertAdjacentHTML('beforeend', `<style>
+      header, #editor .bar, #controls { display:none !important }
+      #view { position:fixed; inset:0; z-index:5 }
+      #view canvas { height:100% !important; border-radius:0 }
+    </style>`);
+  }
+} catch {}
 </script>
 </body></html>

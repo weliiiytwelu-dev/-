@@ -15,4 +15,13 @@
 <section id="mine" class="page" hidden><p class="neon">MY CREATIONS</p><div id="list"></div></section>
 <section id="premium" class="page" hidden><p class="neon">PREMIUM · тестовый режим</p><p>Деньги и звёзды не списываются. Открывает до 10 цветов и до 2000 частиц.</p><div id="plans"></div></section>
 <script src="animations.js"></script><script src="premium.js"></script><script src="script.js"></script>
+<script>
+if (new URLSearchParams(location.search).has('d')) {
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    header, #editor .bar, #controls { display:none !important }
+    #view { position:fixed; inset:0; z-index:5 }
+    #view canvas { height:100% !important; border-radius:0 }
+  </style>`);
+}
+</script>
 </body></html>
